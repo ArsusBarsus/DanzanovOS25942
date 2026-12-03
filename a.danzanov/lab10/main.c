@@ -31,7 +31,7 @@ int main(int argc, char *argv[]) {
     if(WIFEXITED(status)) {
         printf("Exit code: %d\n", WEXITSTATUS(status));
     } else if (WIFSIGNALED(status)) {
-        printf("Terminated by signal: %d\n", WTERMSIGNAL(status)) ;
+        printf("Terminated by signal: %d\n", WTERMSIG(status)) ;
     } else {
         printf("Stopped or abnormal termination\n");
     }
