@@ -28,26 +28,17 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
 
+    write(client_fd, "Client_1: ", strlen(argv[1]));
 
-    for (int i = 1; i < argc; i++) {
-        if (write(client_fd, argv[i], strlen(argv[i])) == -1) {
+
+    for (int i = 1; i < 100; i++) {
+        if (write(client_fd, "aA", strlen(argv[i])) == -1) {
             perror("write");
             close(client_fd);
             exit(EXIT_FAILURE);
         }
-        if (i < argc - 1) {
-            write(client_fd, " ", 1);
-        }
     }
     write(client_fd, "\n", 1);
-
-    // int size;
-    // while ((size = read(STDIN_FILENO, buffer, sizeof(buffer))) > 0) {
-    //     if (write(client_fd, buffer, size) == -1) {
-    //         perror("write");
-    //         break;
-    //     }
-    // }
 
     close(client_fd);
     return 0;
