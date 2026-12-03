@@ -22,7 +22,7 @@ int main(int argc, char *argv[]) {
     printf("Parent: waiting for child (PID %ld)...\n", (long)pid);
     fflush(stdout);
 
-    int statusl;
+    int status;
     if (waitpid(pid, &status, 0) == -1) {
         perror("waitpid");
         return 1;
