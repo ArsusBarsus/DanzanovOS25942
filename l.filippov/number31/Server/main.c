@@ -30,10 +30,6 @@ int main(void) {
 
     char buffer[100];
     server_fd = socket(AF_UNIX, SOCK_STREAM, 0); /// create socket
-    if (server_fd == -1) {
-        perror("socket");
-        exit(EXIT_FAILURE);
-    }
 
     unlink(SOCK_PATH); /// remove old socket file if exists
 
@@ -86,7 +82,6 @@ int main(void) {
                     buffer[size] = '\0';
                     upscale(buffer);
                     printf("%s", buffer);
-                    fflush(stdout);
                 } else {
                     close(fds[i].fd);
                     fds[i] = fds[nfds - 1];
