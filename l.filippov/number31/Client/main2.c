@@ -28,19 +28,17 @@ int main(int argc, char *argv[]) {
         exit(EXIT_FAILURE);
     }
 
-
-    write(client_fd, "Client_2: ", strlen(argv[1]));
+    // write(client_fd, "Client_2: ", 10);
 
 
     for (int i = 1; i < 100; i++) {
-        if (write(client_fd, "bB", strlen(argv[i])) == -1) {
+        if (write(client_fd, "bB", 2) == -1) {
             perror("write");
             close(client_fd);
             exit(EXIT_FAILURE);
         }
     }
     write(client_fd, "\n", 1);
-
 
     close(client_fd);
     return 0;
