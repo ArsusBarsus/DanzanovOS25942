@@ -32,7 +32,7 @@ int main(int argc, char *argv[]) {
 
 
     for (int i = 1; i < 10000; i++) {
-        if (i%10) printf("%d ", i);
+        // if (i%10) printf("%d ", i);
         if (write(client_fd, "aA", 2) == -1) {
             perror("write");
             close(client_fd);
