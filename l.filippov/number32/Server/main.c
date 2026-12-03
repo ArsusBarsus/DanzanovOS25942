@@ -1,4 +1,3 @@
-#define _GNU_SOURCE
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -7,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stropts.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
@@ -16,15 +16,18 @@
 
 static volatile sig_atomic_t io_flag = 0;
 
-static void on_sigio(int sig) {
+static void on_sigpoll(int sig) {
     (void)sig;
     io_flag = 1;
 }
 
 static void set_async(int fd) {
-    fcntl(fd, F_SETOWN, getpid());
     int flags = fcntl(fd, F_GETFL, 0);
-    fcntl(fd, F_SETFL, flags | O_ASYNC | O_NONBLOCK);
+    fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+
+    if (ioctl(fd, I_SETSIG, S_RDNORM) == -1) {
+        perror("ioctl I_SETSIG");
+    }
 }
 
 void upscale(char *str) {
@@ -48,7 +51,7 @@ int main(void) {
 
     char buffer[100];
 
-    signal(SIGIO, on_sigio);
+    sigset(SIGPOLL, on_sigpoll);
 
     server_fd = socket(AF_UNIX, SOCK_STREAM, 0);
     if (server_fd == -1) {
@@ -72,6 +75,7 @@ int main(void) {
     }
 
     set_async(server_fd);
+
     while (1) {
         if (!io_flag) {
             pause();
@@ -80,7 +84,7 @@ int main(void) {
 
         while ((client_fd = accept(server_fd, NULL, NULL)) != -1) {
             if (nclients < MAX_CLIENTS) {
-                set_async(client_fd); /// включаем SIGIO на новом клиенте
+                set_async(client_fd);
                 clients[nclients++] = client_fd;
             } else {
                 close(client_fd);
