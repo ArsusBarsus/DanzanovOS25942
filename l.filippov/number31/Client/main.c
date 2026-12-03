@@ -31,7 +31,7 @@ int main(int argc, char *argv[]) {
     // write(client_fd, "Client_1: ", 10);
 
 
-    for (int i = 1; i < 100; i++) {
+    for (int i = 1; i < 10000; i++) {
         if (write(client_fd, "aA", 2) == -1) {
             perror("write");
             close(client_fd);
