@@ -3,6 +3,8 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <errno.h>
+#include <limits.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/mman.h>
@@ -19,6 +21,28 @@ void alarm_handler(int sig) {
         write(STDOUT_FILENO, mapped_data, mapped_size);
     }
     _exit(0);
+}
+
+int parse_line_number(const char *str, int *out_num) {
+    char *endptr;
+    errno = 0;
+    long val = strtol(str, &endptr, 10);
+
+    if (endptr == str) {
+        return 0;
+    }
+    while (*endptr == ' ' || *endptr == '\t' || *endptr == '\n' || *endptr == '\r') {
+        endptr++;
+    }
+    if (*endptr != '\0') {
+        return 0;
+    }
+    if (errno == ERANGE || val < INT_MIN || val > INT_MAX) {
+        return 0;
+    }
+
+    *out_num = (int)val;
+    return 1;
 }
 
 int main(int argc, char *argv[]) {
@@ -44,7 +68,6 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    // Отображаем файл в память процесса
     mapped_data = (char *)mmap(NULL, mapped_size, PROT_READ, MAP_PRIVATE, fd, 0);
     close(fd);
 
@@ -60,7 +83,6 @@ int main(int argc, char *argv[]) {
     off_t current_start = 0;
     size_t current_len = 0;
 
-    // Построение таблицы прямо по массиву в памяти
     for (size_t i = 0; i < mapped_size; i++) {
         if (mapped_data[i] == '\n') {
             if (line_count >= MAX_LINES) {
@@ -94,19 +116,29 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    char input[128];
     int line_num;
+    unsigned int timeout = 5; /* Первый таймаут — 5 секунд */
 
     while (1) {
-        printf("\nEnter line number within 5 seconds (0 to exit): ");
+        printf("\nEnter line number within %u seconds (0 to exit): ", timeout);
         fflush(stdout);
 
-        alarm(5);
-        int scan_res = scanf("%d", &line_num);
+        alarm(timeout);
+        char *res = fgets(input, sizeof(input), stdin);
         alarm(0);
 
-        if (scan_res != 1) {
-            fprintf(stderr, "Invalid input\n");
+        if (res == NULL) {
+            printf("\nEOF reached. Exiting.\n");
             break;
+        }
+
+        /* Пользователь проявил активность — продлеваем окно ожидания до 30 секунд */
+        timeout = 30;
+
+        if (!parse_line_number(input, &line_num)) {
+            printf("Invalid input! Please enter a valid integer (0 to exit).\n");
+            continue;
         }
 
         if (line_num == 0) {

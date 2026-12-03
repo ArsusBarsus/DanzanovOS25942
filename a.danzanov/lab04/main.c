@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 #define MAX_LEN 1024
 
@@ -8,6 +9,16 @@ typedef struct Node {
     char *str;
     struct Node *next;
 } Node;
+
+void saanitize_string(char *s) {
+    for (size_t = 0; s[i] != '\0'; i++) {
+        unsigned char ch = (unsigned char)s[i];
+        // Разрешаем толькр печатные символы, табуляцию и перевод строки
+        if (!isprint(ch) && ch != '\n' && ch != '\t' && ch <128) {
+            s[i] = '?';
+        }
+    }
+}
 
 int main(void) {
     char buf[MAX_LEN];
@@ -18,6 +29,8 @@ int main(void) {
         if (buf[0] == '.') {
             break;
         }
+
+        saanitize_string(buf);
 
         Node *new_node = (Node *)malloc(sizeof(Node));
         if (new_node == NULL) {
