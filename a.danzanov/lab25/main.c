@@ -24,7 +24,7 @@ int main(void) {
     }
 
     if (pid == 0) {
-        /* Дочерний процесс (читатель): закрываем конец для записи */
+        // Дочерний процесс
         close(pipefd[1]);
 
         char buf[BUF_SIZE];
@@ -50,7 +50,7 @@ int main(void) {
         _exit(0);
     }
 
-    /* Родительский процесс (писатель): закрываем конец для чтения */
+    // Родительский процесс
     close(pipefd[0]);
 
     const char *message = "Hello, Solaris Pipe! Mixed Case Text: AbCdEfG 123.\n";
@@ -63,7 +63,6 @@ int main(void) {
         return 1;
     }
 
-    /* Закрываем конец записи, чтобы дочерний процесс получил EOF */
     close(pipefd[1]);
 
     if (waitpid(pid, NULL, 0) == -1) {

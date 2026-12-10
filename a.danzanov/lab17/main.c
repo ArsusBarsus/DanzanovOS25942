@@ -53,7 +53,7 @@ int main(void) {
     sigaction(SIGTERM, &sa, NULL);
 
     struct termios raw = orig_termios;
-    /* Выключаем канонический режим и автоматическое эхо */
+    // Выключаем канонический режим и автоматическое эхо
     raw.c_lflag &= ~(tcflag_t)(ICANON | ECHO);
     raw.c_cc[VMIN] = 1;
     raw.c_cc[VTIME] = 0;
@@ -71,13 +71,13 @@ int main(void) {
     unsigned char ch;
 
     while (read(STDIN_FILENO, &ch, 1) == 1) {
-        /* 5. CTRL-D в начале строки завершает программу */
+        // CTRL-D в начале строки завершает программу
         if (ch == CTRL_D && len == 0) {
             write(STDOUT_FILENO, "\n", 1);
             break;
         }
 
-        /* 2. ERASE: стираем последний символ в текущей строке */
+        // ERASE
         if (ch == erase_char || ch == 0x7F || ch == 0x08) {
             if (len > 0) {
                 len--;
@@ -97,15 +97,13 @@ int main(void) {
             continue;
         }
 
-        /* 4. CTRL-W: стираем последнее слово вместе с предшествующими пробелами */
+        // 4. CTRL-W: стираем последнее слово вместе с предшествующими пробелами
         if (ch == CTRL_W) {
             int erased = 0;
-            /* Сначала убираем хвостовые пробелы, если они есть */
             while (len > 0 && line[len - 1] == ' ') {
                 len--;
                 erased++;
             }
-            /* Затем убираем символы самого слова */
             while (len > 0 && line[len - 1] != ' ') {
                 len--;
                 erased++;
@@ -114,38 +112,36 @@ int main(void) {
             continue;
         }
 
-        /* Перевод строки (Enter) */
+        // ENTER Перевод строки
         if (ch == '\n' || ch == '\r') {
             write(STDOUT_FILENO, "\n", 1);
             len = 0;
             continue;
         }
 
-        /* 6. Все остальные непечатаемые символы издают звуковой сигнал CTRL-G */
+        // CTRL-G
         if (!isprint(ch)) {
             char bell = CTRL_G;
             write(STDOUT_FILENO, &bell, 1);
             continue;
         }
 
-        /* 1 и 7. Обработка печатного символа с контролем длины строки (40 символов) */
+        // Обработка печатного символа с контролем длины строки (40 символов)
         if (len < MAX_LINE) {
             line[len++] = (char)ch;
             write(STDOUT_FILENO, &ch, 1);
         } else {
-            /* Достигнут 40-й столбец */
+            // Достигнут 40-й столбец
             if (ch == ' ') {
                 write(STDOUT_FILENO, "\n", 1);
                 len = 0;
             } else {
-                /* Ищем начало слова, пересекающего 40-й столбец */
                 int word_start = len;
                 while (word_start > 0 && line[word_start - 1] != ' ') {
                     word_start--;
                 }
 
                 if (word_start > 0) {
-                    /* Слово не на всю строку: переносим его на следующую строку */
                     int word_len = len - word_start;
                     erase_chars_on_screen(word_len);
                     write(STDOUT_FILENO, "\n", 1);
@@ -155,7 +151,6 @@ int main(void) {
                     line[len++] = (char)ch;
                     write(STDOUT_FILENO, line, (size_t)len);
                 } else {
-                    /* Одно длинное слово из 40+ символов без пробелов */
                     write(STDOUT_FILENO, "\n", 1);
                     len = 0;
                     line[len++] = (char)ch;
