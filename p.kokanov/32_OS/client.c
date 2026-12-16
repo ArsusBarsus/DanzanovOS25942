@@ -19,7 +19,7 @@ int main() {
     connect(fd, (struct sockaddr *)&addr, sizeof(addr));
 
     write(fd, buf, strlen(buf));
-    shutdown(SHUT_WR);
+    shutdown(fd, SHUT_WR);
 
     close(fd);
     return EXIT_SUCCESS;
