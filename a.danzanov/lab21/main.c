@@ -4,12 +4,13 @@
 #include <signal.h>
 
 static volatile sig_atomic_t beep_count = 0;
+static volatile sig_atomic_t beep_pending = 0;
 static volatile sig_atomic_t quit_requested = 0;
 
 void handle_sigint(int sig) {
     (void)sig;
     beep_count++;
-    write(STDOUT_FILENO, "\a", 1);
+    beep_pending = 1;
 }
 
 void handle_sigquit(int sig) {
@@ -43,6 +44,11 @@ int main(void) {
 
     while (!quit_requested) {
         pause();
+
+        if (beep_pending) {
+            beep_pending = 0;
+            write(STDOUT_FILENO, "\a", 1);
+        }
     }
 
     printf("\nTotal beeps: %d\n", (int)beep_count);
