@@ -88,7 +88,7 @@ int main(void) {
             continue;
         }
 
-        /* 3. KILL: стираем всю текущую строку */
+        // KILL стираем всю текущую строку
         if (ch == kill_char) {
             if (len > 0) {
                 erase_chars_on_screen(len);
@@ -97,7 +97,7 @@ int main(void) {
             continue;
         }
 
-        // 4. CTRL-W: стираем последнее слово вместе с предшествующими пробелами
+        // CTRL-W стираем последнее слово вместе с предшествующими пробелами
         if (ch == CTRL_W) {
             int erased = 0;
             while (len > 0 && line[len - 1] == ' ') {
@@ -126,7 +126,7 @@ int main(void) {
             continue;
         }
 
-        // Обработка печатного символа с контролем длины строки (40 символов)
+        // Обработка печатного символа с контролем длины строки
         if (len < MAX_LINE) {
             line[len++] = (char)ch;
             write(STDOUT_FILENO, &ch, 1);

@@ -10,7 +10,7 @@
 #include <unistd.h>
 
 void format_mode(mode_t mode, char out[11]) {
-    // 1. Тип файла
+    // Тип файла
     if (S_ISDIR(mode)) {
         out[0] = 'd';
     } else if (S_ISREG(mode)) {
@@ -19,7 +19,7 @@ void format_mode(mode_t mode, char out[11]) {
         out[0] = '?';
     }
 
-    // 2. Права доступа: владелец, группа, остальные
+    // Права доступа владелец, группа, остальные
     out[1] = (mode & S_IRUSR) ? 'r' : '-';
     out[2] = (mode & S_IWUSR) ? 'w' : '-';
     out[3] = (mode & S_IXUSR) ? 'x' : '-';
@@ -63,7 +63,6 @@ void print_file_info(const char *path) {
         snprintf(group_buf, sizeof(group_buf), "%lu", (unsigned long)st.st_gid);
     }
 
-    /* Размер только для обычных файлов, иначе пустое поле */
     char size_buf[24];
     if (S_ISREG(st.st_mode)) {
         snprintf(size_buf, sizeof(size_buf), "%lld", (long long)st.st_size);
@@ -71,7 +70,7 @@ void print_file_info(const char *path) {
         size_buf[0] = '\0';
     }
 
-    // Дата модификации (st_mtime)
+    // Дата модификации
     char time_buf[32];
     struct tm *tm_info = localtime(&st.st_mtime);
     if (tm_info != NULL) {
