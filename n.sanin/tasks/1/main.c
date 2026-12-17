@@ -29,8 +29,7 @@ int main(int argc, char **argv) {
         opts[n].arg = optarg;
         n++;
     }
-
-    /* Обрабатываем справа налево */
+�лево */
     for (int i = n - 1; i >= 0; i--) {
         c = opts[i].opt;
         char *arg = opts[i].arg;
