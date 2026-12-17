@@ -7,7 +7,6 @@
 
 int main(void){
     pid_t pid = fork();
-    int rv;
 
     switch (pid)
     {
