@@ -2,6 +2,7 @@
 #include <unistd.h>
 #include <sys/socket.h>
 #include <sys/un.h>
+#include <sys/time.h>
 #include <poll.h>
 #include <signal.h>
 #include <ctype.h>
@@ -10,13 +11,60 @@
 
 #define PATH "task31.sock"
 #define MAX_CLIENTS 10
+#define MAX_RESULTS 1000
 
 static volatile sig_atomic_t stop = 0;
+
+struct ClientInfo {
+    int id;
+    struct timeval start;
+    long bytes;
+};
+
+struct Result {
+    int id, complete;
+    double ms;
+    long bytes;
+};
+
+static struct ClientInfo info[MAX_CLIENTS + 1];
+static struct Result results[MAX_RESULTS];
+static int count = 0, total = 0;
 
 void stop_server(int sig)
 {
     (void)sig;
     stop = 1;
+}
+
+void finish_client(int i, int complete)
+{
+    struct timeval end;
+    gettimeofday(&end, NULL);
+
+    if (count < MAX_RESULTS)
+    {
+        results[count].id = info[i].id;
+        results[count].bytes = info[i].bytes;
+        results[count].ms =
+            (end.tv_sec - info[i].start.tv_sec) * 1000.0 +
+            (end.tv_usec - info[i].start.tv_usec) / 1000.0;
+        results[count].complete = complete;
+        ++count;
+    }
+}
+
+void show_results(void)
+{
+    printf("\nClient times (poll)\n");
+
+    for (int i = 0; i < count; ++i)
+        printf("Client %d: %.3f ms, %ld bytes%s\n",
+               results[i].id, results[i].ms, results[i].bytes,
+               results[i].complete ? "" : " (interrupted)");
+
+    printf("Total clients: %d\n", total);
+    fflush(stdout);
 }
 
 int main(void)
@@ -25,7 +73,7 @@ int main(void)
     struct sockaddr_un addr = {0};
     struct pollfd fds[MAX_CLIENTS + 1];
     struct sigaction sa = {0};
-    char buf[256];
+    char buf[8];
     ssize_t n;
 
     sa.sa_handler = stop_server;
@@ -88,6 +136,10 @@ int main(void)
                 {
                     fds[i].fd = client;
                     fds[i].revents = 0;
+
+                    info[i].id = ++total;
+                    info[i].bytes = 0;
+                    gettimeofday(&info[i].start, NULL);
                 }
                 else close(client);
             }
@@ -103,6 +155,8 @@ int main(void)
 
                 if (n > 0)
                 {
+                    info[i].bytes += n;
+
                     for (ssize_t j = 0; j < n; ++j)
                         putchar(toupper((unsigned char)buf[j]));
 
@@ -110,7 +164,13 @@ int main(void)
                 }
                 else if (n == 0 || (n == -1 && errno != EINTR))
                 {
-                    if (n == -1) perror("read");
+                    if (n == -1)
+                    {
+                        perror("read");
+                        result = 1;
+                    }
+
+                    finish_client(i, n == 0);
                     close(fds[i].fd);
                     fds[i].fd = -1;
                     fds[i].revents = 0;
@@ -120,10 +180,17 @@ int main(void)
     }
 
     for (int i = 1; i <= MAX_CLIENTS; ++i)
-        if (fds[i].fd != -1) close(fds[i].fd);
+    {
+        if (fds[i].fd != -1)
+        {
+            finish_client(i, 0);
+            close(fds[i].fd);
+        }
+    }
 
     close(server);
     unlink(PATH);
+    show_results();
+
     return result;
 }
-
