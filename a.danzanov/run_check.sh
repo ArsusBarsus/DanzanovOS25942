@@ -50,10 +50,10 @@ sleep 0.3
     printf "gamma-part1 "
     sleep 1
     printf "gamma-part2\n"
-} | ./client32 - /tmp/uds_lab32.sock &
+} | ./client31 - /tmp/uds_lab32.sock &
 C1_PID=$!
 
-./client32 "delta-fast-message" /tmp/uds_lab32.sock &
+./client31 "delta-fast-message" /tmp/uds_lab32.sock &
 C2_PID=$!
 
 wait "$C1_PID" "$C2_PID"
