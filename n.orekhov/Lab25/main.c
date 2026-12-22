@@ -29,7 +29,7 @@ static int write_all(int fd, const unsigned char *data, size_t length)
 static int print_uppercase(int input)
 {
     unsigned char buffer[4096];
-    for (;;) {
+    while (1) {
         ssize_t length = read(input, buffer, sizeof(buffer));
         if (length == -1) {
             if (errno == EINTR) {

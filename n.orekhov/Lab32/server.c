@@ -1,4 +1,10 @@
+#ifdef __sun
+#define __EXTENSIONS__ 1
+#define _POSIX_C_SOURCE 200809L
+#define _POSIX_PTHREAD_SEMANTICS 1
+#else
 #define _GNU_SOURCE
+#endif
 #include "common.h"
 
 #include <errno.h>
@@ -6,6 +12,9 @@
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef __sun
+#include <sys/file.h>
+#endif
 #include <unistd.h>
 
 struct client {
@@ -18,7 +27,11 @@ static int enable_notifications(int fd)
     if (fcntl(fd, F_SETOWN, getpid()) == -1) {
         return -1;
     }
+#ifdef __sun
+    return add_status_flags(fd, O_NONBLOCK | FASYNC);
+#else
     return add_status_flags(fd, O_NONBLOCK | O_ASYNC);
+#endif
 }
 
 static void remove_client(struct client **link)
@@ -85,7 +98,7 @@ int serve(int listener)
             }
         }
 
-        /* SIGIO can coalesce. Scan again until every socket would block. */
+
         if (!progress) {
             int signal_number;
             int error = sigwait(&notifications, &signal_number);

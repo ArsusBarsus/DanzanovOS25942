@@ -27,7 +27,7 @@ void handle_alarm(int sig)
 
 int main(const int argc, char *argv[])
 {
-    filename_to_cat = argv[1];
+
     off_t offsets[MAX_LINES];
     int lengths[MAX_LINES];
     int count = 0, length = 0;
@@ -41,6 +41,7 @@ int main(const int argc, char *argv[])
         printf("Использование: %s файл\n", argv[0]);
         return 1;
     }
+    filename_to_cat = argv[1];
 
     int file = open(argv[1], O_RDONLY);
     if (file == -1) {

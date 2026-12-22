@@ -14,7 +14,6 @@ const char *filename_to_cat = NULL;
 
 void handle_alarm(int sig)
 {
-    (void)sig;
     if (filename_to_cat != NULL)
     {
         char command[512];
