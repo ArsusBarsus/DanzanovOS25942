@@ -48,13 +48,17 @@ static int enable_async_nonblock(int fd) {
 
 #if defined(I_SETSIG)
     if (ioctl(fd, I_SETSIG, S_RDNORM | S_INPUT) == -1) {
-        perror("ioctl I_SETSIG");
+        if (errno != EINVAL && errno != EPIPE) {
+            perror("ioctl I_SETSIG");
+        }
     }
 #endif
     return 0;
 }
 
-int main(void) {
+int main(int argc, char *argv[]) {
+    const char *sock_path = (argc >= 2 && argv[1][0] != '\0') ? argv[1] : SOCKET_PATH;
+
     int server_fd = socket(AF_UNIX, SOCK_STREAM, 0);
     if (server_fd == -1) {
         perror("socket");

@@ -53,7 +53,7 @@ head -n 30 "$LOG31"
 echo "--- lab31 lines: $(wc -l < "$LOG31") ---"
 
 echo "=== Lab 32 (async signal I/O): interleaved clients ==="
-./server32 "$SOCK32" >"$LOG32"
+./server32 "$SOCK32" >"$LOG32" 2>&1 &
 SERVER_PID=$!
 sleep 0.3
 run_flood_clients "$SOCK32"
