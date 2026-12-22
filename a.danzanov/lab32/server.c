@@ -9,6 +9,10 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <sys/un.h>
+#if defined(__sun)
+#include <stropts.h>
+#include <sys/ioctl.h>
+#endif
 
 #define SOCKET_PATH "/tmp/uds_lab32.sock"
 #define MAX_CLIENTS 64
@@ -24,20 +28,29 @@ static void handle_io_signal(int sig) {
 static int enable_async_nonblock(int fd) {
     int flags = fcntl(fd, F_GETFL, 0);
     if (flags == -1) {
+        perror("fcntl F_GETFL");
         return -1;
     }
-#ifdef FASYNC
-    flags |= FASYNC;
-#elif defined(O_ASYNC)
-    flags |= O_ASYNC;
-#endif
-    flags |= O_NONBLOCK;
-    if (fcntl(fd, F_SETFL, flags) == -1) {
+    if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1) {
+        perror("fcntl F_SETFL O_NONBLOCK");
         return -1;
     }
     if (fcntl(fd, F_SETOWN, getpid()) == -1) {
+        perror("fcntl F_SETOWN");
         return -1;
     }
+
+#if defined(FASYNC)
+    (void)fcntl(fd, F_SETFL, flags | O_NONBLOCK | FASYNC);
+#elif defined(O_ASYNC)
+    (void)fcntl(fd, F_SETFL, flags | O_NONBLOCK | O_ASYNC);
+#endif
+
+#if defined(I_SETSIG)
+    if (ioctl(fd, I_SETSIG, S_RDNORM | S_INPUT) == -1) {
+        perror("ioctl I_SETSIG");
+    }
+#endif
     return 0;
 }
 
